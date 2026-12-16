@@ -152,4 +152,46 @@ function renderHome(){
   <div class="cards">
     <div class="card"><div class="n">19</div><p><b>Interactive Modules</b><br>Complete course in one place</p></div>
     <div class="card"><div class="n">2D + 3D</div><p><b>Live Visual Labs</b><br>Drag • Rotate • Animate</p></div>
-    <div class="card"><div class="n">100%</div><p><b
+    <div class="card"><div class="n">100%</div><p><b>Free & Offline</b><br>No API key needed</p></div>
+    <div class="card"><div class="n">⭐</div><p><b>By Hadisa Mariyum</b><br>BS Mathematics VII, BZU</p></div>
+  </div>
+  <div class="section" id="modulesSec"><h2>📚 All Modules</h2><div class="modulegrid">${modules.map((m,i)=>`<button onclick="openModule(${i})"><small>${(m.group||'').toUpperCase()}</small>${esc(m.t)}<span>${esc((m.what||'').slice(0,90))}...</span></button>`).join('')}</div></div>`;
+  startHeroCanvas();
+}
+function openModule(i){
+  current=i; const m=modules[i]; document.getElementById('crumb').textContent='MODULE '+(i+1)+' • '+m.t.toUpperCase();
+  document.querySelectorAll('.nav button').forEach((b,idx)=>b.classList.toggle('active', idx===i));
+  content.innerHTML=`
+  <div class="hero" style="padding:28px"><h2 style="font-size:32px">${esc(m.t)}</h2><p>${esc(m.what||'')}</p><span class="tag">${m.group||''}</span> <span class="tag">Module ${i+1} / ${modules.length}</span></div>
+  <div class="lab"><div class="labhead"><b>🧪 Interactive Lab - ${esc(m.t)}</b><div class="btnrow"><button onclick="markDone(${i})">✅ Mark Complete</button><button onclick="renderHome()">🏠 Home</button></div></div>
+  <div class="labgrid"><div class="plotbox"><canvas id="labCanvas"></canvas><div class="plotnote">Tip: Drag on canvas • Use sliders • 3D view rotates automatically</div></div>
+  <div class="controls"><div class="control"><label>Noise <output id="o1">0.30</output></label><input type="range" id="s1" min="0" max="1" step="0.01" value="0.3" oninput="document.getElementById('o1').textContent=this.value"></div>
+  <div class="control"><label>Speed <output id="o2">1.0</output></label><input type="range" id="s2" min="0.2" max="3" step="0.1" value="1" oninput="document.getElementById('o2').textContent=this.value"></div>
+  <div class="control"><label>Points <output id="o3">40</output></label><input type="range" id="s3" min="10" max="100" step="5" value="40" oninput="document.getElementById('o3').textContent=this.value"></div>
+  <div class="metric">Try This<strong>${esc(m.experiment||'')}</strong></div></div></div></div>
+  <div class="section"><h3>💡 Why It Matters</h3><p>${esc(m.why||'')}</p><h3>⚙️ How It Works</h3><p>${esc(m.how||'')}</p><div class="formula">${esc(m.math||'')}</div><p><b>Where used:</b> ${esc(m.where||'')}<br><b>When to use:</b> ${esc(m.when||'')}</p><h3>💻 Python Code</h3><div class="code">${esc(m.code||'')}</div></div>
+  <div class="section quiz"><h3>📝 Quick Quiz</h3><p><b>${esc(m.q||'')}</b></p>${(m.opts||[]).map((o,idx)=>`<button onclick="checkQuiz(this,${idx===m.ans})">${esc(o)}</button>`).join('')}
+  <div class="btnrow" style="margin-top:14px">${i>0?`<button onclick="openModule(${i-1})">← Previous</button>`:''}${i<modules.length-1?`<button class="primary" onclick="openModule(${i+1})">Next Module →</button>`:''}</div></div>`;
+  startLabCanvas();
+}
+function checkQuiz(btn, ok){ btn.classList.add(ok?'correct':'wrong'); if(ok) btn.textContent+=' ✅ Correct!'; else btn.textContent+=' ❌ Try again'; }
+function markDone(i){ if(!done.includes(i)){done.push(i); localStorage.setItem('mathverse-done',JSON.stringify(done)); updateProgress();} alert('🎉 Module completed! Great work, Hadisa!'); }
+function drawScene(ctx,w,h,t,noise,speed,points){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#55e6cb'; ctx.lineWidth=3; ctx.beginPath();
+  for(let x=0;x<w;x++){ const y=h/2 + Math.sin(x*0.02 + t*speed)*60*Math.sin(t*0.5); if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke();
+  for(let i=0;i<points;i++){ const x=(i/points)*w; const y=h/2+Math.sin(x*0.02+t*speed)*60 + (Math.random()-0.5)*noise*80; ctx.fillStyle=i%3?'#78a7ff':'#f8c97c'; ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill(); }
+  const cx=w-90, cy=90, s=45, a=t*speed;
+  const pts=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(p=>{ const x=p[0]*Math.cos(a)-p[2]*Math.sin(a); const z=p[0]*Math.sin(a)+p[2]*Math.cos(a); const y=p[1]; return [cx+x*s, cy+y*s*0.7 - z*12]; });
+  ctx.strokeStyle='#f28cb1'; ctx.lineWidth=2; const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]; edges.forEach(e=>{ctx.beginPath();ctx.moveTo(pts[e[0]][0],pts[e[0]][1]);ctx.lineTo(pts[e[1]][0],pts[e[1]][1]);ctx.stroke();});
+  ctx.fillStyle='#55e6cb'; ctx.font='bold 20px system-ui'; ctx.fillText('π  ∑  θ  λ  ∞', 20, 30);
+}
+let animId=null;
+function startHeroCanvas(){ cancelAnimationFrame(animId); const c=document.getElementById('heroCanvas'); if(!c) return; const ctx=c.getContext('2d'); let t=0; function loop(){ t+=0.02; drawScene(ctx,480,360,t,0.3,1.5,35); requestAnimationFrame(loop);} loop(); }
+function startLabCanvas(){ cancelAnimationFrame(animId); const c=document.getElementById('labCanvas'); if(!c) return; const ctx=c.getContext('2d'); function resize(){c.width=c.clientWidth; c.height=420;} resize(); let t=0; function loop(){ t+=0.02; const n=parseFloat(document.getElementById('s1')?.value||0.3); const sp=parseFloat(document.getElementById('s2')?.value||1); const pt=parseInt(document.getElementById('s3')?.value||40); drawScene(ctx,c.width,c.height,t,n,sp,pt); animId=requestAnimationFrame(loop);} loop(); }
+modules.forEach((m,i)=>{ const b=document.createElement('button'); b.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small> ${esc(m.t)}`; b.onclick=()=>openModule(i); nav.appendChild(b); });
+document.getElementById('homeBtn').onclick=renderHome;
+document.getElementById('toggleNav').onclick=()=>nav.classList.toggle('open');
+updateProgress(); renderHome();
+</script>
+</body></html>
