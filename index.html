@@ -194,4 +194,19 @@ document.getElementById('homeBtn').onclick=renderHome;
 document.getElementById('toggleNav').onclick=()=>nav.classList.toggle('open');
 updateProgress(); renderHome();
 </script>
-</body></html>
+</body><script>
+(function(){
+var c=document.getElementById('content');
+if(!c) return;
+c.innerHTML='<div style="background:linear-gradient(135deg,#13283c,#101f32);padding:28px;border-radius:16px;border:1px solid #2b4158"><h1 style="font-size:34px;margin:0">Learn Machine Learning<br>By <span style="color:#55e6cb">Playing</span> With Maths.</h1><p style="color:#a5b9ce">19 interactive modules. By Hadisa Mariyum.</p><button onclick="showM(1)" style="background:#55e6cb;color:#06251f;border:0;padding:12px 18px;border-radius:9px;font-weight:700">▶ Start Learning Now</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><div style="background:#101f32;border:1px solid #2b4158;padding:16px;border-radius:12px"><b>19 Modules</b><br><span style="color:#a5b9ce">Complete course</span></div><div style="background:#101f32;border:1px solid #2b4158;padding:16px;border-radius:12px"><b>2D + 3D Labs</b><br><span style="color:#a5b9ce">Drag • Rotate • Animate</span></div></div><div id="mods" style="margin-top:16px"></div>';
+var mods=["1. Introduction to Machine Learning","2. Mathematical Foundations","3. Data Representation","4. Scikit-learn","5. Data Acquisition","6. Preprocessing","7. Feature Engineering","8. Training & Validation","9. kNN","10. Naive Bayes","11. Linear Regression","12. Logistic Regression","13. SVM","14. Decision Trees","15. Random Forest","16. K-Means","17. PCA","18. Neural Networks","19. Final Project"];
+var h="";
+for(var i=0;i<mods.length;i++){ h+='<button onclick="showM('+(i+1)+')" style="display:block;width:100%;text-align:left;margin:6px 0;background:#101f32;color:#edf5ff;border:1px solid #2b4158;padding:12px;border-radius:10px">'+mods[i]+' →</button>'; }
+document.getElementById('mods').innerHTML='<h2>📚 All Modules</h2>'+h;
+document.getElementById('bar').style.width='0%';
+document.getElementById('progressText').textContent='0 / 19 modules completed';
+window.showM=function(n){ c.innerHTML='<div style="background:#101f32;border:1px solid #2b4158;padding:22px;border-radius:14px"><h2>'+mods[n-1]+'</h2><p style="color:#a5b9ce">This is Module '+n+' by Hadisa Mariyum. Interactive lab with 2D & 3D visuals. Use sliders to explore.</p><div style="font-size:22px;background:#081727;padding:14px;border-left:3px solid #55e6cb">X → fθ(X) → ŷ</div><br><button onclick="location.reload()" style="background:#55e6cb;color:#06251f;border:0;padding:10px 16px;border-radius:8px;font-weight:700">🏠 Back to Home</button></div>'; window.scrollTo(0,0); };
+var nav=document.getElementById('nav');
+if(nav){ nav.innerHTML=''; for(var j=0;j<mods.length;j++){ (function(n){ var b=document.createElement('button'); b.textContent=mods[n-1]; b.style.cssText='text-align:left;background:transparent;border:0;color:#edf5ff;padding:8px'; b.onclick=function(){ showM(n); }; nav.appendChild(b); })(j+1); } }
+})();
+</script></html>
